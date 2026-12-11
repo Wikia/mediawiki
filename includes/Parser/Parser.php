@@ -2348,17 +2348,27 @@ class Parser implements MessageLocalizer {
 			$imagematch = false;
 		}
 
+		// Fandom change - start (@author ttomalak)
+		// allow fandom image links PLATFORM-4871
+		// A handler must return true to allow the URL and false otherwise. run() also returns
+		// true when no handler is registered, so check isRegistered() first.
+		$hookContainer = $this->getHookContainer();
+		$allowed = $hookContainer->isRegistered( 'ParserAllowExternalImage' )
+			&& $hookContainer->run( 'ParserAllowExternalImage', [ $url ] );
+
 		if ( $this->mOptions->getAllowExternalImages()
-			|| ( $imagesexception && $imagematch )
+			 || $allowed
+			 || ( $imagesexception && $imagematch )
 		) {
-			if ( preg_match( self::EXT_IMAGE_REGEX, $url ) ) {
+			if ( preg_match( self::EXT_IMAGE_REGEX, $url ) || $allowed ) {
 				# Image found
 				$text = Linker::makeExternalImage( $url );
 			}
 		}
 		if ( !$text && $this->mOptions->getEnableImageWhitelist()
-			&& preg_match( self::EXT_IMAGE_REGEX, $url )
+			 && ( preg_match( self::EXT_IMAGE_REGEX, $url ) || $allowed )
 		) {
+			// Fandom change - end
 			$whitelist = explode(
 				"\n",
 				wfMessage( 'external_image_whitelist' )->inContentLanguage()->text()
@@ -4429,6 +4439,10 @@ class Parser implements MessageLocalizer {
 			$h = $headlineDom->firstChild;
 			$headingId = ( $h instanceof Element && DOMUtils::isHeading( $h ) ) ?
 				DOMCompat::getAttribute( $h, 'id' ) : null;
+
+			// Fandom change - start - allow removing <noscript> tags (PLATFORM-10759)
+			$this->hookContainer->run( 'ParserSafeHeadlineDom', [ $headlineDom ] );
+			// Fandom change - end
 
 			$this->cleanUpTocLine( $headlineDom );
 

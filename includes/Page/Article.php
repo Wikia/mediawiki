@@ -502,11 +502,17 @@ class Article implements Page {
 		$parserOptions = $this->getParserOptions( $oldid );
 
 		$poOptions = [];
+		/**
+		 * Fandom change - start (@author miwaniszczuk) - UGC-4161
+		 * Make EditSectionLink Hook run for pages without restrictions and for users with edit permission
+		 */
 		if ( $this->viewIsRenderAction || !$this->isCurrent() ||
-			!$authority->probablyCan( 'edit', $this->getTitle() )
+			( $this->restrictionStore->getRestrictions( $this->getTitle(), 'edit' ) &&
+				!$authority->probablyCan( 'edit', $this->getTitle() ) )
 		) {
 			$parserOptions->setSuppressSectionEditLinks();
 		}
+		// Fandom change - end
 
 		# Try client and file cache
 		if ( $oldid === 0 && $this->mPage->checkTouched() ) {
@@ -918,6 +924,10 @@ class Article implements Page {
 			if ( $pageLang ) {
 				$outputPage->setContentLangForJS( $pageLang );
 			}
+
+			// Fandom change - start
+			$this->getHookContainer()->run( 'FandomArticleViewParserOutput', [ $this, $pOutput ] );
+			// Fandom change - end
 		}
 
 		# Check for any __NOINDEX__ tags on the page using $pOutput

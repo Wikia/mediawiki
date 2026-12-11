@@ -293,6 +293,9 @@
 		$imageLi.addClass( 'slideshow-current' );
 
 		this.$thumbnail = $imageLi.find( 'img' );
+
+		this.$video = $imageLi.find( 'video' );
+
 		if ( this.$thumbnail.length ) {
 			// 2. Create and show thumbnail
 			this.$img = $( '<img>' ).attr( {
@@ -305,6 +308,14 @@
 				.append( this.$img );
 
 			this.$imgContainer.empty().append( $imgLink );
+		} else if (this.$video.length) {
+
+			const clonedVideo = this.$video.clone();
+
+			clonedVideo.width('auto');
+			clonedVideo.height('auto');
+
+			this.$imgContainer.empty().append( clonedVideo );
 		} else {
 			// 2b. No image found (e.g. file doesn't exist)
 			this.$imgContainer.text( $imageLi.find( '.thumb' ).text() );
@@ -383,11 +394,20 @@
 		if ( this.imageInfoCache[ imageSrc ] === undefined ) {
 			const api = new mw.Api();
 			// TODO: This supports only gallery of images
-			const title = mw.Title.newFromImg( $img );
+			let title = mw.Title.newFromImg( $img );
+
+			title = title.toString();
+
+			if ($img.data('image-name')) {
+				title = 'File:' + $img.data('image-name');
+			} else if ($img.data('video-name')) {
+				title = 'File:' + $img.data('video-name');
+			}
+
 			const params = {
 				action: 'query',
 				formatversion: 2,
-				titles: title.toString(),
+				titles: title,
 				prop: 'imageinfo',
 				iiprop: 'url'
 			};
@@ -508,7 +528,8 @@
 			// This gallery slideshow feature depends on img tags being present in the DOM.
 			// This might not be true - for example in MobileFrontend - where images are lazy loaded.
 			// The filter statement can be removed when T194887 is resolved.
-			return $( this ).find( 'img' ).length > 0;
+			// Fandom change: galleries with only <video> items are supported too
+			return $( this ).find( 'img, video' ).length > 0;
 		} ).each( function () {
 			// eslint-disable-next-line no-new
 			new mw.GallerySlideshow( this );

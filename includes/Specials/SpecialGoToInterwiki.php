@@ -63,17 +63,36 @@ class SpecialGoToInterwiki extends UnlistedSpecialPage {
 		}
 
 		$url = $target->getFullURL( proto: PROTO_FALLBACK );
-		if ( !$target->isExternal() || ( $target->isLocal() && !$force ) ) {
-			// Either a normal page, or a local interwiki.
-			// Just redirect.
-			$this->getOutput()->redirect( $url, '301' );
-		} else {
+		/* Fandom change - start (PLATFORM-11316) */
+		if ( $force || !self::isFandomUrl( $url ) ) {
 			$this->getOutput()->addWikiMsg(
 				'gotointerwiki-external',
 				$url,
 				$target->getFullText()
 			);
+		} else {
+			// Just redirect.
+			$this->getOutput()->redirect( $url, '301' );
 		}
+		/* Fandom change - end (PLATFORM-11316) */
+	}
+
+	/**
+	 * Fandom change (PLATFORM-11316): whether the URL host is a Fandom domain or its subdomain.
+	 * The match is on whole host labels, so "x.fandom.com.example.org" is not a Fandom host.
+	 *
+	 * @internal Public for tests only
+	 * @param string $url
+	 * @return bool
+	 */
+	public static function isFandomUrl( string $url ): bool {
+		$host = rtrim( strtolower( (string)parse_url( $url, PHP_URL_HOST ) ), '.' );
+		foreach ( [ 'fandom.com', 'wikia.com', 'gamepedia.com' ] as $domain ) {
+			if ( $host === $domain || str_ends_with( $host, ".$domain" ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
