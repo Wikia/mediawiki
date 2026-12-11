@@ -2350,7 +2350,11 @@ class Parser implements MessageLocalizer {
 
 		// Fandom change - start (@author ttomalak)
 		// allow fandom image links PLATFORM-4871
-		$allowed = $this->getHookContainer()->run( 'ParserAllowExternalImage', [ $url ] );
+		// A handler must return true to allow the URL and false otherwise. run() also returns
+		// true when no handler is registered, so check isRegistered() first.
+		$hookContainer = $this->getHookContainer();
+		$allowed = $hookContainer->isRegistered( 'ParserAllowExternalImage' )
+			&& $hookContainer->run( 'ParserAllowExternalImage', [ $url ] );
 
 		if ( $this->mOptions->getAllowExternalImages()
 			 || $allowed
