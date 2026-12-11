@@ -1189,6 +1189,8 @@ return [
 			],
 			'HiddenPrefs' => [
 			],
+			'ProtectedUserOptions' => [
+			],
 			'UserJsPrefLimit' => 100,
 			'InvalidUsernameCharacters' => '@:>=',
 			'UserrightsInterwikiDelimiter' => '@',
@@ -3076,6 +3078,7 @@ return [
 			'DefaultUserOptions' => 'object',
 			'ConditionalUserOptions' => 'object',
 			'HiddenPrefs' => 'array',
+			'ProtectedUserOptions' => 'array',
 			'UserJsPrefLimit' => 'integer',
 			'AuthenticationTokenVersion' => [
 				'string',

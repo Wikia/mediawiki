@@ -4966,6 +4966,12 @@ config-schema:
         default: []
         type: array
         description: 'An array of preferences to not show for the user'
+    ProtectedUserOptions:
+        default: []
+        type: array
+        description: |-
+            Fandom change: user options that saving Special:Preferences must not change.
+            @see \MediaWiki\Preferences\DefaultPreferencesFactory::getSaveBlacklist
     UserJsPrefLimit:
         default: 100
         type: integer

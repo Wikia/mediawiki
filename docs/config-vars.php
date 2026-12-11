@@ -2686,6 +2686,12 @@ $wgConditionalUserOptions = null;
 $wgHiddenPrefs = null;
 
 /**
+ * Config variable stub for the ProtectedUserOptions setting, for use by phpdoc and IDEs.
+ * @see MediaWiki\MainConfigSchema::ProtectedUserOptions
+ */
+$wgProtectedUserOptions = null;
+
+/**
  * Config variable stub for the UserJsPrefLimit setting, for use by phpdoc and IDEs.
  * @see MediaWiki\MainConfigSchema::UserJsPrefLimit
  */

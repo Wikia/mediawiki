@@ -7824,6 +7824,16 @@ class MainConfigSchema {
 	];
 
 	/**
+	 * Fandom change: user options that saving Special:Preferences must not change.
+	 *
+	 * @see \MediaWiki\Preferences\DefaultPreferencesFactory::getSaveBlacklist
+	 */
+	public const ProtectedUserOptions = [
+		'default' => [],
+		'type' => 'list',
+	];
+
+	/**
 	 * Maximum number of userjs preferences allowed for each user
 	 */
 	public const UserJsPrefLimit = [

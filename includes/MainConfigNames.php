@@ -2701,6 +2701,12 @@ class MainConfigNames {
 	public const HiddenPrefs = 'HiddenPrefs';
 
 	/**
+	 * Name constant for the ProtectedUserOptions setting, for use with Config::get()
+	 * @see MainConfigSchema::ProtectedUserOptions
+	 */
+	public const ProtectedUserOptions = 'ProtectedUserOptions';
+
+	/**
 	 * Name constant for the UserJsPrefLimit setting, for use with Config::get()
 	 * @see MainConfigSchema::UserJsPrefLimit
 	 */
