@@ -464,7 +464,12 @@ class MediaWikiServices extends ServiceContainer {
 		// MW 1.43 uses StaticHookRegistry which is supposed to be initialized once and after all
 		// extensions are loaded, while at Fandom we initialize it early and some of the hooks
 		// (eg. MediawikiServices) do not trigger all the handlers in the end
+		// Keep handlers registered at runtime (register() and scopedRegister()), as upstream does.
+		$oldHookContainer = $oldInstance->peekService( 'HookContainer' );
 		$oldInstance->resetService( 'HookContainer' );
+		if ( $oldHookContainer instanceof HookContainer ) {
+			$oldInstance->getHookContainer()->salvageDynamicHandlers( $oldHookContainer );
+		}
 		/* fandom change end */
 		self::$instance = self::newInstance(
 			$bootstrapConfig ?? self::$instance->getBootstrapConfig(),

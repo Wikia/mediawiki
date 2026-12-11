@@ -11,6 +11,7 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Search\SearchEngine;
 use Wikimedia\Services\DestructibleService;
+use Wikimedia\ScopedCallback;
 use Wikimedia\Services\SalvageableService;
 
 /**
@@ -149,6 +150,56 @@ class MediaWikiServicesTest extends MediaWikiIntegrationTestCase {
 		$this->assertNotSame( $theServices, $newServices );
 		$this->assertNotSame( $theServices, $oldServices );
 
+		MediaWikiServices::forceGlobalInstance( $oldServices );
+	}
+
+	public function testResetGlobalInstance_quickKeepsRuntimeHookHandlers() {
+		$newServices = $this->newMediaWikiServices();
+		$oldServices = MediaWikiServices::forceGlobalInstance( $newServices );
+
+		$hookContainer = $newServices->getHookContainer();
+		$hookContainer->register( 'FandomTestHook', static function ( &$calls ) {
+			$calls[] = 'registered';
+		} );
+		$scope = $hookContainer->scopedRegister( 'FandomTestHook', static function ( &$calls ) {
+			$calls[] = 'scoped';
+		} );
+
+		MediaWikiServices::resetGlobalInstance( $this->newTestConfig(), 'quick' );
+		$theServices = MediaWikiServices::getInstance();
+
+		$calls = [];
+		$theServices->getHookContainer()->run( 'FandomTestHook', [ &$calls ] );
+		$this->assertSame( [ 'registered', 'scoped' ], $calls );
+		$this->assertNotSame( $hookContainer, $theServices->getHookContainer() );
+
+		ScopedCallback::consume( $scope );
+		MediaWikiServices::forceGlobalInstance( $oldServices );
+	}
+
+	public function testResetGlobalInstance_quickKeepsRuntimeHookOrder() {
+		$newServices = $this->newMediaWikiServices();
+		$oldServices = MediaWikiServices::forceGlobalInstance( $newServices );
+
+		$hookContainer = $newServices->getHookContainer();
+		$hookContainer->register( 'FandomTestHook', static function ( &$calls ) {
+			$calls[] = 'first';
+		} );
+		$scope = $hookContainer->scopedRegister( 'FandomTestHook', static function ( &$calls ) {
+			$calls[] = 'veto';
+			return false;
+		} );
+		$hookContainer->register( 'FandomTestHook', static function ( &$calls ) {
+			$calls[] = 'later';
+		} );
+
+		MediaWikiServices::resetGlobalInstance( $this->newTestConfig(), 'quick' );
+
+		$calls = [];
+		MediaWikiServices::getInstance()->getHookContainer()->run( 'FandomTestHook', [ &$calls ] );
+		$this->assertSame( [ 'first', 'veto' ], $calls );
+
+		ScopedCallback::consume( $scope );
 		MediaWikiServices::forceGlobalInstance( $oldServices );
 	}
 
