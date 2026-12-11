@@ -511,7 +511,10 @@ const util = {
 	 * after edit with response from parse API.
 	 */
 	clearSubtitle() {
-		const subtitle = document.getElementById( 'mw-content-subtitle' );
+		// Fandom change - start - PLATFORM-10820 - add .page-header fallback
+		const subtitle = document.getElementById( 'mw-content-subtitle' ) ||
+			document.querySelector( '.page-header__page-subtitle, .page-header__subtitle' );
+		// Fandom change - end
 		if ( subtitle ) {
 			subtitle.innerHTML = '';
 		}
@@ -563,12 +566,15 @@ const util = {
 
 	/**
 	 * Add content to the subtitle of the skin.
+	 * Fandom changed - make this work with our skin
 	 *
 	 * @param {HTMLElement|string} nodeOrHTMLString
 	 * @return {boolean} Whether the subtitle was updated
 	 */
 	addSubtitle( nodeOrHTMLString ) {
-		const subtitle = document.getElementById( 'mw-content-subtitle' );
+		// Fandom-start: use Fandom subtitle selectors instead of #mw-content-subtitle
+		const subtitle = document.querySelector( '.page-header__page-subtitle, .page-header__subtitle' );
+		// Fandom-end
 		if ( !subtitle ) {
 			return false;
 		}
