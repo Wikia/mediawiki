@@ -1022,4 +1022,26 @@ QUnit.module( 'mediawiki.util', QUnit.newMwEnvironment( {
 		assert.false( util.isInfinity( '' ) );
 		assert.false( util.isInfinity( null ) );
 	} );
+
+	// Fandom change - start
+	QUnit.test( 'addSubtitle [#mw-content-subtitle first]', ( assert ) => {
+		$( '#qunit-fixture' ).html(
+			'<div class="page-header__page-subtitle"></div><div id="mw-content-subtitle"></div>'
+		);
+		assert.true( util.addSubtitle( 'core' ) );
+		assert.strictEqual( $( '#mw-content-subtitle' ).html(), 'core' );
+		assert.strictEqual( $( '.page-header__page-subtitle' ).html(), '' );
+	} );
+
+	QUnit.test( 'addSubtitle [Fandom subtitle fallback]', ( assert ) => {
+		$( '#qunit-fixture' ).html( '<div class="page-header__subtitle"></div>' );
+		assert.true( util.addSubtitle( 'fandom' ) );
+		assert.strictEqual( $( '.page-header__subtitle' ).html(), 'fandom' );
+	} );
+
+	QUnit.test( 'addSubtitle [no subtitle element]', ( assert ) => {
+		$( '#qunit-fixture' ).empty();
+		assert.false( util.addSubtitle( 'nothing' ) );
+	} );
+	// Fandom change - end
 } );

@@ -572,8 +572,9 @@ const util = {
 	 * @return {boolean} Whether the subtitle was updated
 	 */
 	addSubtitle( nodeOrHTMLString ) {
-		// Fandom-start: use Fandom subtitle selectors instead of #mw-content-subtitle
-		const subtitle = document.querySelector( '.page-header__page-subtitle, .page-header__subtitle' );
+		// Fandom-start: fall back to Fandom subtitle selectors when #mw-content-subtitle is missing
+		const subtitle = document.getElementById( 'mw-content-subtitle' ) ||
+			document.querySelector( '.page-header__page-subtitle, .page-header__subtitle' );
 		// Fandom-end
 		if ( !subtitle ) {
 			return false;
