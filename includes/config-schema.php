@@ -508,6 +508,7 @@ return [
 			'MaximumMovedPages' => 100,
 			'ForceDeferredUpdatesPreSend' => false,
 			'MultiShardSiteStats' => false,
+			'CacheLazyAttributes' => true,
 			'CacheDirectory' => false,
 			'MainCacheType' => 0,
 			'MessageCacheType' => -1,
@@ -1187,6 +1188,8 @@ return [
 			'ConditionalUserOptions' => [
 			],
 			'HiddenPrefs' => [
+			],
+			'ProtectedUserOptions' => [
 			],
 			'UserJsPrefLimit' => 100,
 			'InvalidUsernameCharacters' => '@:>=',
@@ -3075,6 +3078,7 @@ return [
 			'DefaultUserOptions' => 'object',
 			'ConditionalUserOptions' => 'object',
 			'HiddenPrefs' => 'array',
+			'ProtectedUserOptions' => 'array',
 			'UserJsPrefLimit' => 'integer',
 			'AuthenticationTokenVersion' => [
 				'string',

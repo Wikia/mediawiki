@@ -1461,6 +1461,12 @@ $wgForceDeferredUpdatesPreSend = null;
 $wgMultiShardSiteStats = null;
 
 /**
+ * Config variable stub for the CacheLazyAttributes setting, for use by phpdoc and IDEs.
+ * @see MediaWiki\MainConfigSchema::CacheLazyAttributes
+ */
+$wgCacheLazyAttributes = null;
+
+/**
  * Config variable stub for the CacheDirectory setting, for use by phpdoc and IDEs.
  * @see MediaWiki\MainConfigSchema::CacheDirectory
  */
@@ -2678,6 +2684,12 @@ $wgConditionalUserOptions = null;
  * @see MediaWiki\MainConfigSchema::HiddenPrefs
  */
 $wgHiddenPrefs = null;
+
+/**
+ * Config variable stub for the ProtectedUserOptions setting, for use by phpdoc and IDEs.
+ * @see MediaWiki\MainConfigSchema::ProtectedUserOptions
+ */
+$wgProtectedUserOptions = null;
 
 /**
  * Config variable stub for the UserJsPrefLimit setting, for use by phpdoc and IDEs.

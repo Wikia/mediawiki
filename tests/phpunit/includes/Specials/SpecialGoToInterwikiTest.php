@@ -8,6 +8,7 @@ use MediaWiki\Interwiki\InterwikiLookupAdapter;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Site\HashSiteStore;
+use MediaWiki\Specials\SpecialGoToInterwiki;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 
@@ -15,6 +16,63 @@ use MediaWikiIntegrationTestCase;
  * @covers \MediaWiki\Specials\SpecialGoToInterwiki
  */
 class SpecialGoToInterwikiTest extends MediaWikiIntegrationTestCase {
+
+	public static function provideIsFandomUrl() {
+		return [
+			'subdomain' => [ 'https://community.fandom.com/wiki/Foo', true ],
+			'bare domain' => [ 'https://fandom.com/wiki/Foo', true ],
+			'wikia' => [ 'https://muppet.wikia.com/wiki/Foo', true ],
+			'gamepedia' => [ 'https://minecraft.gamepedia.com/Foo', true ],
+			'upper case and trailing dot' => [ 'https://Community.FANDOM.com./wiki/Foo', true ],
+			'protocol-relative' => [ '//community.fandom.com/wiki/Foo', true ],
+			'fandom label inside other host' => [ 'https://x.fandom.com.example.org/wiki/Foo', false ],
+			'domain suffix without dot' => [ 'https://evilfandom.com/wiki/Foo', false ],
+			'fandom in path' => [ 'https://example.org/.fandom.com/Foo', false ],
+			'other host' => [ 'https://example.org/wiki/Foo', false ],
+			'no host' => [ '/wiki/Foo', false ],
+		];
+	}
+
+	/**
+	 * Fandom change (PLATFORM-11316)
+	 * @dataProvider provideIsFandomUrl
+	 */
+	public function testIsFandomUrl( string $url, bool $expected ) {
+		$this->assertSame( $expected, SpecialGoToInterwiki::isFandomUrl( $url ) );
+	}
+
+	/**
+	 * Fandom change (PLATFORM-11316)
+	 */
+	public function testExecuteRedirectsOnlyToFandomHosts() {
+		$this->setService( 'InterwikiLookup', new InterwikiLookupAdapter(
+			new HashSiteStore(), // won't be used
+			[
+				'fandom' => new Interwiki( 'fandom', 'https://community.fandom.com/wiki/$1',
+					'https://community.fandom.com/api.php', 'unittest_fandom', 0 ),
+				'lookalike' => new Interwiki( 'lookalike', 'https://x.fandom.com.example.org/wiki/$1',
+					'https://x.fandom.com.example.org/api.php', 'unittest_lookalike', 0 ),
+			]
+		) );
+		$this->getServiceContainer()->resetServiceForTesting( 'TitleFormatter' );
+		$this->getServiceContainer()->resetServiceForTesting( 'TitleParser' );
+		$goToInterwiki = $this->getServiceContainer()->getSpecialPageFactory()
+			->getPage( 'GoToInterwiki' );
+
+		RequestContext::resetMain();
+		$context = new DerivativeContext( RequestContext::getMain() );
+		$goToInterwiki->setContext( $context );
+		$goToInterwiki->execute( 'fandom:Foo' );
+		$this->assertSame( 'https://community.fandom.com/wiki/Foo', $context->getOutput()->getRedirect() );
+
+		RequestContext::resetMain();
+		$context = new DerivativeContext( RequestContext::getMain() );
+		$goToInterwiki->setContext( $context );
+		$goToInterwiki->execute( 'lookalike:Foo' );
+		$this->assertSame( '', $context->getOutput()->getRedirect() );
+		$this->assertStringContainsString( 'https://x.fandom.com.example.org/wiki/Foo',
+			$context->getOutput()->getHTML() );
+	}
 
 	public function testExecute() {
 		$this->setService( 'InterwikiLookup', new InterwikiLookupAdapter(

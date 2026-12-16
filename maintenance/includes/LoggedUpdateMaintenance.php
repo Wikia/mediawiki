@@ -26,6 +26,11 @@ abstract class LoggedUpdateMaintenance extends Maintenance {
 			return true;
 		}
 
+		// Fandom-start PLATFORM-10268
+		// log execution time of each migration script, so we could easily find migration bottlenecks
+		$key = $this->getUpdateKey();
+		$start = microtime( true );
+		$this->output( "Running '$key'\n" );
 		$result = $this->doDBUpdates();
 
 		if ( is_bool( $result ) ) {
@@ -36,8 +41,13 @@ abstract class LoggedUpdateMaintenance extends Maintenance {
 		}
 
 		if ( $result === LoggedUpdateOutcome::FAILED ) {
+			$elapsed = microtime( true ) - $start;
+			$this->output( "'$key' failed after {$elapsed}s\n" );
 			return false;
 		}
+		$elapsed = microtime( true ) - $start;
+		$this->output( "'$key' finished after {$elapsed}s\n" );
+		// Fandom-end
 
 		if ( $result !== LoggedUpdateOutcome::SIMULATED ) {
 			$db = $this->getPrimaryDB();

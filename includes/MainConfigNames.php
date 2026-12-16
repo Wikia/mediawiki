@@ -1476,6 +1476,12 @@ class MainConfigNames {
 	public const MultiShardSiteStats = 'MultiShardSiteStats';
 
 	/**
+	 * Name constant for the CacheLazyAttributes setting, for use with Config::get()
+	 * @see MainConfigSchema::CacheLazyAttributes
+	 */
+	public const CacheLazyAttributes = 'CacheLazyAttributes';
+
+	/**
 	 * Name constant for the CacheDirectory setting, for use with Config::get()
 	 * @see MainConfigSchema::CacheDirectory
 	 */
@@ -2693,6 +2699,12 @@ class MainConfigNames {
 	 * @see MainConfigSchema::HiddenPrefs
 	 */
 	public const HiddenPrefs = 'HiddenPrefs';
+
+	/**
+	 * Name constant for the ProtectedUserOptions setting, for use with Config::get()
+	 * @see MainConfigSchema::ProtectedUserOptions
+	 */
+	public const ProtectedUserOptions = 'ProtectedUserOptions';
 
 	/**
 	 * Name constant for the UserJsPrefLimit setting, for use with Config::get()

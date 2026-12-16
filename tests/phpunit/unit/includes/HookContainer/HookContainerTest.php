@@ -175,6 +175,119 @@ namespace MediaWiki\Tests\HookContainer {
 		}
 
 		/**
+		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
+		 */
+		public function testSalvageDynamicHandlersKeepsRuntimeHandlersAndNewRegistry() {
+			$calls = [];
+			$oldContainer = $this->newHookContainer(
+				[ 'TestHook' => [ static function ( &$calls ) {
+					$calls[] = 'old-static';
+				} ] ],
+				[]
+			);
+			$oldContainer->register( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'registered-before-run';
+			} );
+			$oldContainer->run( 'TestHook', [ &$calls ] );
+			$oldContainer->register( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'registered-after-run';
+			} );
+			$scope = $oldContainer->scopedRegister( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'scoped';
+			} );
+
+			$newContainer = $this->newHookContainer(
+				[ 'TestHook' => [ static function ( &$calls ) {
+					$calls[] = 'new-static';
+				} ] ],
+				[]
+			);
+			$newContainer->salvageDynamicHandlers( $oldContainer );
+
+			$calls = [];
+			$newContainer->run( 'TestHook', [ &$calls ] );
+			$this->assertSame(
+				[ 'new-static', 'registered-before-run', 'registered-after-run', 'scoped' ],
+				$calls
+			);
+			ScopedCallback::consume( $scope );
+		}
+
+		/**
+		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
+		 */
+		public function testSalvageDynamicHandlersKeepsOrderWithScopedVeto() {
+			$oldContainer = $this->newHookContainer( [], [] );
+			$oldContainer->register( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'first';
+			} );
+			$scope = $oldContainer->scopedRegister( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'veto';
+				return false;
+			} );
+			$oldContainer->register( 'TestHook', static function ( &$calls ) {
+				$calls[] = 'later';
+			} );
+
+			$calls = [];
+			$this->assertFalse( $oldContainer->run( 'TestHook', [ &$calls ] ) );
+			$this->assertSame( [ 'first', 'veto' ], $calls );
+
+			$newContainer = $this->newHookContainer( [], [] );
+			$newContainer->salvageDynamicHandlers( $oldContainer );
+
+			$calls = [];
+			$this->assertFalse( $newContainer->run( 'TestHook', [ &$calls ] ) );
+			$this->assertSame( [ 'first', 'veto' ], $calls );
+			ScopedCallback::consume( $scope );
+		}
+
+		/**
+		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
+		 * @covers \MediaWiki\HookContainer\HookContainer::getHookNames
+		 */
+		public function testSalvageDynamicHandlersListsScopedOnlyHook() {
+			$oldContainer = $this->newHookContainer( [], [] );
+			$scope = $oldContainer->scopedRegister( 'ScopedOnly', self::HANDLER_FUNCTION );
+
+			$newContainer = $this->newHookContainer( [], [] );
+			$newContainer->salvageDynamicHandlers( $oldContainer );
+
+			$this->assertSame( [ 'ScopedOnly' ], array_values( $newContainer->getHookNames() ) );
+			$this->assertSame(
+				[ self::HANDLER_FUNCTION ],
+				$newContainer->getHandlerDescriptions( 'ScopedOnly' )
+			);
+			ScopedCallback::consume( $scope );
+		}
+
+		/**
+		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
+		 */
+		public function testSalvageDynamicHandlersSkipsRemovedScopedHandlers() {
+			$oldContainer = $this->newHookContainer( [], [] );
+			$scope = $oldContainer->scopedRegister( 'TestHook', self::HANDLER_FUNCTION );
+			ScopedCallback::consume( $scope );
+
+			$newContainer = $this->newHookContainer( [], [] );
+			$newContainer->salvageDynamicHandlers( $oldContainer );
+
+			$this->assertFalse( $newContainer->isRegistered( 'TestHook' ) );
+		}
+
+		/**
+		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
+		 */
+		public function testSalvageDynamicHandlersThrowsAfterUse() {
+			$oldContainer = $this->newHookContainer( [], [] );
+			$newContainer = $this->newHookContainer( [], [] );
+			$newContainer->register( 'TestHook', self::HANDLER_FUNCTION );
+
+			$this->expectException( LogicException::class );
+			$newContainer->salvageDynamicHandlers( $oldContainer );
+		}
+
+		/**
 		 * @covers \MediaWiki\HookContainer\HookContainer::salvage
 		 */
 		public function testSalvageThrows() {
