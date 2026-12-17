@@ -327,11 +327,12 @@ class ExtensionRegistry implements DomainEventSubscriber {
 		$this->exportExtractedData( $data );
 	}
 
-	// Fandom - start: APCu (@author ttomalak)
 	/**
+	 * // Fandom - start: APCu (@author ttomalak)
 	 * LAZY_LOADED_ATTRIBUTES might not be used very much, therefore we should add an option to
 	 * disable eager loading them in to the APCu, so we can save memory and entries as those keys
 	 * might contain big amount of data.
+	 * // Fandom - end
 	 *
 	 * Save data in the cache
 	 *
@@ -339,15 +340,20 @@ class ExtensionRegistry implements DomainEventSubscriber {
 	 * @param array $data
 	 */
 	protected function saveToCache( BagOStuff $cache, array $data ) {
+		// Fandom - start: APCu, $wgCacheLazyAttributes
 		global $wgDevelopmentWarnings, $wgCacheLazyAttributes;
+		// Fandom - end
 		if ( $data['warnings'] && $wgDevelopmentWarnings ) {
 			// If warnings were shown, don't cache it
 			return;
 		}
+		// Fandom - start: APCu, lazy-loaded attributes are cached below, after the main entry
+		// Fandom - end
 
 		$mainKey = $this->makeCacheKey( $cache, 'main' );
 		$cache->set( $mainKey, $data, self::CACHE_EXPIRY );
 
+		// Fandom - start: APCu, cache lazy-loaded attributes only when $wgCacheLazyAttributes is true
 		if ( !$wgCacheLazyAttributes ) {
 			return;
 		}

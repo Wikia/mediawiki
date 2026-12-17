@@ -507,15 +507,17 @@ RLPAGEMODULES = {$pageModulesJson};
 							$config = $mainContext->getResourceLoader()->getConfig();
 							$useDefer = $config->has( 'ResourceLoaderUseDeferScripts' ) &&
 								$config->get( 'ResourceLoaderUseDeferScripts' );
+							// Fandom - end
 							// This request is asking for the module to be delivered standalone,
 							// (aka "raw") without communicating to any mw.loader client.
 							// For:
 							// - startup (naturally because this is what will define mw.loader)
 							$chunk = Html::element( 'script', [
+								// Fandom - start
 								$useDefer ? 'defer' : 'async' => true,
+								// Fandom - end
 								'src' => $url,
 							] );
-							// Fandom - end
 						} else {
 							$chunk = ResourceLoader::makeInlineScript(
 								'mw.loader.load(' . $mainContext->encodeJson( $url ) . ');'
