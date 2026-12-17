@@ -8,7 +8,9 @@ use MediaWiki\Interwiki\InterwikiLookupAdapter;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Site\HashSiteStore;
+// Fandom - start: PLATFORM-11316
 use MediaWiki\Specials\SpecialGoToInterwiki;
+// Fandom - end
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 
@@ -17,6 +19,7 @@ use MediaWikiIntegrationTestCase;
  */
 class SpecialGoToInterwikiTest extends MediaWikiIntegrationTestCase {
 
+	// Fandom - start: PLATFORM-11316
 	public static function provideIsFandomUrl() {
 		return [
 			'subdomain' => [ 'https://community.fandom.com/wiki/Foo', true ],
@@ -34,16 +37,12 @@ class SpecialGoToInterwikiTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
-	 * Fandom change (PLATFORM-11316)
 	 * @dataProvider provideIsFandomUrl
 	 */
 	public function testIsFandomUrl( string $url, bool $expected ) {
 		$this->assertSame( $expected, SpecialGoToInterwiki::isFandomUrl( $url ) );
 	}
 
-	/**
-	 * Fandom change (PLATFORM-11316)
-	 */
 	public function testExecuteRedirectsOnlyToFandomHosts() {
 		$this->setService( 'InterwikiLookup', new InterwikiLookupAdapter(
 			new HashSiteStore(), // won't be used
@@ -73,6 +72,7 @@ class SpecialGoToInterwikiTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringContainsString( 'https://x.fandom.com.example.org/wiki/Foo',
 			$context->getOutput()->getHTML() );
 	}
+	// Fandom - end
 
 	public function testExecute() {
 		$this->setService( 'InterwikiLookup', new InterwikiLookupAdapter(

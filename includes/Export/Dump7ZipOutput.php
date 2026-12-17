@@ -38,9 +38,11 @@ class Dump7ZipOutput extends DumpPipeOutput {
 	 * @return string
 	 */
 	private function setup7zCommand( $file ) {
+		// Fandom - start: store the file name in the 7z archive
 		$command = "7za a -bd ";
 		$command .= "-si" . Shell::escape( preg_replace( '/\\.7z$/', '', basename( $file ) ) ) . ' ';
 		$command .= "-mx=" . Shell::escape( (string)$this->compressionLevel ) . ' ';
+		// Fandom - end
 		$command .= Shell::escape( $file );
 		// Suppress annoying useless crap from p7zip
 		// Unfortunately this could suppress real error messages too

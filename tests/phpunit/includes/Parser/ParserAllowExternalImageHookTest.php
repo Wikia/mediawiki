@@ -1,5 +1,6 @@
 <?php
 
+// Fandom - start: PLATFORM-4871 Fandom-only file
 namespace MediaWiki\Tests\Parser;
 
 use MediaWiki\MainConfigNames;
@@ -8,7 +9,7 @@ use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
 
 /**
- * Fandom change: tests for the ParserAllowExternalImage hook (PLATFORM-4871).
+ * Tests for the ParserAllowExternalImage hook.
  *
  * @group Database
  * @covers \MediaWiki\Parser\Parser
@@ -58,3 +59,4 @@ class ParserAllowExternalImageHookTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringNotContainsString( '<img', $this->parse( self::IMAGE_URL ) );
 	}
 }
+// Fandom - end

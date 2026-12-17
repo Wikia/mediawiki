@@ -2274,8 +2274,9 @@ return [
 				'loadScript' => $config->get( MainConfigNames::LoadScript ),
 				'maxageVersioned' => $maxage['versioned'] ?? null,
 				'maxageUnversioned' => $maxage['unversioned'] ?? null,
-				/* Fandom change */
+				// Fandom - start
 				'maxageStaleIfError' => $maxage['staleIfError'] ?? null,
+				// Fandom - end
 			]
 		);
 

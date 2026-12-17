@@ -215,11 +215,12 @@ class UpdateMediaWiki extends Maintenance {
 
 		$updater->setFileAccess();
 
-		// Fandom change - Disable post-update cache invalidation (CATS-3063)
+		// Fandom - start: CATS-3063 Disable post-update cache invalidation
 		// purgeCache() invalidates the global check key for MessageBlobStore,
 		// which results in MessageBlobStore being emptied every minute due to
 		// wiki creations or site-wide update.php runs.
 		// $updater->purgeCache();
+		// Fandom - end
 
 		$time2 = ConvertibleTimestamp::hrtime();
 

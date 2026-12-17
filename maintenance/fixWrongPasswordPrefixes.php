@@ -5,7 +5,9 @@
  * @ingroup Maintenance
  */
 
+// Fandom - start
 use MediaWiki\MainConfigNames;
+// Fandom - end
 use MediaWiki\Maintenance\LoggedUpdateMaintenance;
 use Wikimedia\Rdbms\IExpression;
 use Wikimedia\Rdbms\LikeValue;
@@ -36,7 +38,7 @@ class FixWrongPasswordPrefixes extends LoggedUpdateMaintenance {
 	protected function doDBUpdates() {
 		$dbw = $this->getPrimaryDB();
 
-		// Fandom change - start: skip a shared `user` table or one without `user_password`
+		// Fandom - start: skip a shared `user` table or one without `user_password`
 		// Fandom shares `user` across wikis and has no `user_password` column. This script runs
 		// once per wiki through runMaintenance, which bypasses the updater's shared-table check.
 		if ( $this->isUserTableShared() ) {
@@ -47,7 +49,7 @@ class FixWrongPasswordPrefixes extends LoggedUpdateMaintenance {
 			$this->output( "Skipping: the user table has no user_password column.\n" );
 			return true;
 		}
-		// Fandom change - end
+		// Fandom - end
 
 		$batchSize = $this->getBatchSize();
 		$minUserId = 0;
@@ -88,12 +90,13 @@ class FixWrongPasswordPrefixes extends LoggedUpdateMaintenance {
 		return true;
 	}
 
-	/** Fandom change: see doDBUpdates() */
+	// Fandom - start: see doDBUpdates()
 	private function isUserTableShared(): bool {
 		$config = $this->getConfig();
 		return $config->get( MainConfigNames::SharedDB ) !== null
 			&& in_array( 'user', $config->get( MainConfigNames::SharedTables ), true );
 	}
+	// Fandom - end
 }
 
 // @codeCoverageIgnoreStart

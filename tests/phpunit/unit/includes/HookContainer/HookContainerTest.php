@@ -174,6 +174,7 @@ namespace MediaWiki\Tests\HookContainer {
 			$this->assertTrue( $secondHookContainer->isRegistered( 'TestHook' ) );
 		}
 
+		// Fandom - start: salvageDynamicHandlers()
 		/**
 		 * @covers \MediaWiki\HookContainer\HookContainer::salvageDynamicHandlers
 		 */
@@ -286,6 +287,7 @@ namespace MediaWiki\Tests\HookContainer {
 			$this->expectException( LogicException::class );
 			$newContainer->salvageDynamicHandlers( $oldContainer );
 		}
+		// Fandom - end
 
 		/**
 		 * @covers \MediaWiki\HookContainer\HookContainer::salvage

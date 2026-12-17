@@ -538,18 +538,12 @@ class User implements Stringable, Authority, UserIdentity, UserEmailContact {
 
 		$cache = MediaWikiServices::getInstance()->getMainWANObjectCache();
 
-		/**
-		 * Fandom change - start (@author ttomalak)
-		 *
-		 * Allow to modify cache options, for example to add additional check keys
-		 * which will allow to invalidate cache on replication.
-		 *
-		 * PLATFORM-5269
-		 */
+		// Fandom - start: PLATFORM-5269 Allow to modify cache options, for example to add additional check keys
+		// which will allow to invalidate cache on replication. (@author ttomalak)
 		$cacheOpts = [ 'pcTTL' => $cache::TTL_PROC_LONG, 'version' => self::VERSION ];
 
 		$this->getHookContainer()->run( 'UserLoadFromCache', [ $this, &$cacheOpts ] );
-		/** Fandom change - end */
+		// Fandom - end
 
 
 		$data = $cache->getWithSetCallback(
@@ -585,7 +579,9 @@ class User implements Stringable, Authority, UserIdentity, UserEmailContact {
 
 				return $data;
 			},
-			$cacheOpts // Fandom change PLATFORM-5269
+			// Fandom - start: PLATFORM-5269
+			$cacheOpts
+			// Fandom - end
 		);
 
 		// Restore from cache
@@ -1125,9 +1121,9 @@ class User implements Stringable, Authority, UserIdentity, UserEmailContact {
 
 		$this->queryFlagsUsed = $flags;
 
-		// Fandom-start: restore UserLoadFromDatabase hook
+		// Fandom - start: restore UserLoadFromDatabase hook
 		$this->getHookContainer()->run( 'UserLoadFromDatabase', [ $this, &$row ] );
-		// Fandom-end
+		// Fandom - end
 
 		if ( $row !== false ) {
 			// Initialise user table data

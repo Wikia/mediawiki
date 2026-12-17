@@ -294,7 +294,9 @@
 
 		this.$thumbnail = $imageLi.find( 'img' );
 
+		// Fandom - start: support videos in the slideshow
 		this.$video = $imageLi.find( 'video' );
+		// Fandom - end
 
 		if ( this.$thumbnail.length ) {
 			// 2. Create and show thumbnail
@@ -308,6 +310,7 @@
 				.append( this.$img );
 
 			this.$imgContainer.empty().append( $imgLink );
+			// Fandom - start: support videos in the slideshow
 		} else if (this.$video.length) {
 
 			const clonedVideo = this.$video.clone();
@@ -316,6 +319,7 @@
 			clonedVideo.height('auto');
 
 			this.$imgContainer.empty().append( clonedVideo );
+			// Fandom - end
 		} else {
 			// 2b. No image found (e.g. file doesn't exist)
 			this.$imgContainer.text( $imageLi.find( '.thumb' ).text() );
@@ -394,6 +398,7 @@
 		if ( this.imageInfoCache[ imageSrc ] === undefined ) {
 			const api = new mw.Api();
 			// TODO: This supports only gallery of images
+			// Fandom - start: use Fandom image and video file names
 			let title = mw.Title.newFromImg( $img );
 
 			title = title.toString();
@@ -403,11 +408,14 @@
 			} else if ($img.data('video-name')) {
 				title = 'File:' + $img.data('video-name');
 			}
+			// Fandom - end
 
 			const params = {
 				action: 'query',
 				formatversion: 2,
+				// Fandom - start: use Fandom image and video file names
 				titles: title,
+				// Fandom - end
 				prop: 'imageinfo',
 				iiprop: 'url'
 			};
@@ -528,8 +536,9 @@
 			// This gallery slideshow feature depends on img tags being present in the DOM.
 			// This might not be true - for example in MobileFrontend - where images are lazy loaded.
 			// The filter statement can be removed when T194887 is resolved.
-			// Fandom change: galleries with only <video> items are supported too
+			// Fandom - start: galleries with only <video> items are supported too
 			return $( this ).find( 'img, video' ).length > 0;
+			// Fandom - end
 		} ).each( function () {
 			// eslint-disable-next-line no-new
 			new mw.GallerySlideshow( this );

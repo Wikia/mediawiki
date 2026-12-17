@@ -327,8 +327,8 @@ class ExtensionRegistry implements DomainEventSubscriber {
 		$this->exportExtractedData( $data );
 	}
 
+	// Fandom - start: APCu (@author ttomalak)
 	/**
-	 * Fandom change - start (@author ttomalak) - APCu
 	 * LAZY_LOADED_ATTRIBUTES might not be used very much, therefore we should add an option to
 	 * disable eager loading them in to the APCu, so we can save memory and entries as those keys
 	 * might contain big amount of data.
@@ -389,7 +389,7 @@ class ExtensionRegistry implements DomainEventSubscriber {
 			self::CACHE_EXPIRY
 		);
 	}
-	/** Fandom change - end */
+	// Fandom - end
 
 	/**
 	 * Get the current load queue. Not intended to be used
@@ -702,9 +702,9 @@ class ExtensionRegistry implements DomainEventSubscriber {
 
 		$result = $this->readFromQueue( $paths );
 		$data = $result['attributes'][$name] ?? [];
-		/** Fandom change - start (@author ttomalak) - APCu */
+		// Fandom - start: APCu (@author ttomalak)
 		$this->saveLazyAttributesToCache( $cache, $name, $result );
-		/** Fandom change - end */
+		// Fandom - end
 		$this->lazyAttributes[$name] = $data;
 
 		return $data;

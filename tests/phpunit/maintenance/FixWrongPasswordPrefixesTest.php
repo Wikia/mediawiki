@@ -1,12 +1,13 @@
 <?php
 
+// Fandom - start: Fandom-only file
 namespace MediaWiki\Tests\Maintenance;
 
 use FixWrongPasswordPrefixes;
 use MediaWiki\MainConfigNames;
 
 /**
- * Fandom change: covers the shared-table guard added to FixWrongPasswordPrefixes.
+ * Covers the shared-table guard added to FixWrongPasswordPrefixes.
  *
  * @covers \FixWrongPasswordPrefixes
  * @group Database
@@ -75,3 +76,4 @@ class FixWrongPasswordPrefixesTest extends MaintenanceBaseTestCase {
 			->fetchField();
 	}
 }
+// Fandom - end

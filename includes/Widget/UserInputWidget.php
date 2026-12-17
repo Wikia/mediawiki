@@ -17,10 +17,10 @@ class UserInputWidget extends TextInputWidget {
 	/** @var bool */
 	protected $excludeTemp;
 
-	// Fandom-start
+	// Fandom - start
 	/** @var bool */
 	protected $withEditsOnly;
-	// Fandom-end
+	// Fandom - end
 
 	/**
 	 * @param array $config Configuration options
@@ -36,11 +36,11 @@ class UserInputWidget extends TextInputWidget {
 			$this->excludeTemp = $config['excludetemp'];
 		}
 
-		// Fandom-start
+		// Fandom - start
 		if ( isset( $config['witheditsonly'] ) ) {
 			$this->withEditsOnly = $config['witheditsonly'];
 		}
-		// Fandom-end
+		// Fandom - end
 
 		// Initialization
 		$this->addClasses( [ 'mw-widget-userInputWidget' ] );
@@ -63,11 +63,11 @@ class UserInputWidget extends TextInputWidget {
 			$config['excludetemp'] = $this->excludeTemp;
 		}
 
-		// Fandom-start
+		// Fandom - start
 		if ( $this->withEditsOnly !== null ) {
 			$config['witheditsonly'] = $this->withEditsOnly;
 		}
-		// Fandom-end
+		// Fandom - end
 
 		return parent::getConfig( $config );
 	}
