@@ -122,8 +122,8 @@
 			auprefix: query,
 			aulimit: this.limit,
 			auexcludenamed: this.excludeNamed,
-			auexcludetemp: this.excludeTemp,
 			// Fandom - start
+			auexcludetemp: this.excludeTemp,
 			auwitheditsonly: this.witheditsonly
 			// Fandom - end
 		} );

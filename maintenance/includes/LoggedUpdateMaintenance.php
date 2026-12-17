@@ -31,6 +31,7 @@ abstract class LoggedUpdateMaintenance extends Maintenance {
 		$key = $this->getUpdateKey();
 		$start = microtime( true );
 		$this->output( "Running '$key'\n" );
+		// Fandom - end
 		$result = $this->doDBUpdates();
 
 		if ( is_bool( $result ) ) {
@@ -41,10 +42,13 @@ abstract class LoggedUpdateMaintenance extends Maintenance {
 		}
 
 		if ( $result === LoggedUpdateOutcome::FAILED ) {
+			// Fandom - start: PLATFORM-10268
 			$elapsed = microtime( true ) - $start;
 			$this->output( "'$key' failed after {$elapsed}s\n" );
+			// Fandom - end
 			return false;
 		}
+		// Fandom - start: PLATFORM-10268
 		$elapsed = microtime( true ) - $start;
 		$this->output( "'$key' finished after {$elapsed}s\n" );
 		// Fandom - end
