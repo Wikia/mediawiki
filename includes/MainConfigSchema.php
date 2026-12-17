@@ -3970,6 +3970,7 @@ class MainConfigSchema {
 		'type' => 'boolean',
 	];
 
+	// Fandom - start: CacheLazyAttributes
 	/**
 	 * Whether to eagerly load lazy attributes from the extensions in to the LocalObject memory
 	 * on ExtensionRegistry initialisation.
@@ -3982,6 +3983,7 @@ class MainConfigSchema {
 	public const CacheLazyAttributes = [
 		'default' => true,
 	];
+	// Fandom - end
 
 	// endregion -- end performance hacks
 
@@ -7823,6 +7825,7 @@ class MainConfigSchema {
 		'type' => 'list',
 	];
 
+	// Fandom - start: ProtectedUserOptions
 	/**
 	 * Fandom change: user options that saving Special:Preferences must not change.
 	 *
@@ -7832,6 +7835,7 @@ class MainConfigSchema {
 		'default' => [],
 		'type' => 'list',
 	];
+	// Fandom - end
 
 	/**
 	 * Maximum number of userjs preferences allowed for each user

@@ -82,6 +82,7 @@ class MigrateLinksTable extends LoggedUpdateMaintenance {
 		}
 		$pageId = 0;
 
+		// Fandom - start: migrate pagelinks with batched SQL to speed up the migration
 		if ( $table === 'pagelinks' ) {
 			$createdLinkTargetRows = $this->fillLinkTargetTable();
 			$this->output( "In total created $createdLinkTargetRows linktarget rows\n" );
@@ -93,6 +94,7 @@ class MigrateLinksTable extends LoggedUpdateMaintenance {
 			$this->output( "Completed normalization of $table, $updated rows updated.\n" );
 			return true;
 		}
+		// Fandom - end
 		while ( $pageId <= $highestPageId ) {
 			// Given the indexes and the structure of links tables,
 			// we need to split the update into batches of pages.
@@ -106,6 +108,7 @@ class MigrateLinksTable extends LoggedUpdateMaintenance {
 		return true;
 	}
 
+	// Fandom - start: batched SQL for the pagelinks migration
 	private function fillLinkTargetTable(): int {
 		$batchSize = $this->getBatchSize();
 		$query = "INSERT INTO linktarget(lt_namespace, lt_title)
@@ -146,6 +149,7 @@ class MigrateLinksTable extends LoggedUpdateMaintenance {
 			}
 		}
 	}
+	// Fandom - end
 
 	private function handlePageBatch( int $lowPageId, array $mapping, string $table ) {
 		$batchSize = $this->getBatchSize();

@@ -66,7 +66,7 @@ class HookContainer implements SalvageableService {
 	/** @var int The next ID to be used by scopedRegister() */
 	private $nextScopedRegisterId = 0;
 
-	// Fandom change - start
+	// Fandom - start
 	/**
 	 * All runtime registrations in call order, by hook. An entry is [ 'raw' => handler ] for
 	 * register() or [ 'scoped' => normalized handler ] for an active scopedRegister().
@@ -81,7 +81,7 @@ class HookContainer implements SalvageableService {
 	 * @var array<string,array<int|string,array>>
 	 */
 	private $salvagedRuntimeHandlers = [];
-	// Fandom change - end
+	// Fandom - end
 
 	public function __construct(
 		private readonly HookRegistry $hookRegistry,
@@ -106,15 +106,15 @@ class HookContainer implements SalvageableService {
 		$this->handlerObjects = $other->handlerObjects;
 		$this->handlers = $other->handlers;
 		$this->extraHandlers = $other->extraHandlers;
-		// Fandom change - start
+		// Fandom - start
 		$this->runtimeHandlers = $other->runtimeHandlers;
 		$this->salvagedRuntimeHandlers = $other->salvagedRuntimeHandlers;
 		$this->nextScopedRegisterId = $other->nextScopedRegisterId;
-		// Fandom change - end
+		// Fandom - end
 	}
 
+	// Fandom - start
 	/**
-	 * Fandom change - start
 	 * Copy handlers added with register() and scopedRegister() from $other, in their
 	 * registration order, but keep the HookRegistry of this container. Unlike salvage(),
 	 * handlers from the old registry are not copied, so this container uses the current
@@ -152,7 +152,7 @@ class HookContainer implements SalvageableService {
 		}
 		return $result;
 	}
-	// Fandom change - end
+	// Fandom - end
 
 	/**
 	 * Call registered hook functions through either the legacy $wgHooks or extension.json
@@ -223,9 +223,9 @@ class HookContainer implements SalvageableService {
 		}
 
 		$this->handlers[$hook] = [];
-		// Fandom change - start
+		// Fandom - start
 		unset( $this->runtimeHandlers[$hook], $this->salvagedRuntimeHandlers[$hook] );
-		// Fandom change - end
+		// Fandom - end
 	}
 
 	/**
@@ -249,15 +249,15 @@ class HookContainer implements SalvageableService {
 		$this->getHandlers( $hook );
 
 		$this->handlers[$hook][$id] = $handler;
-		// Fandom change - start
+		// Fandom - start
 		$this->runtimeHandlers[$hook][$id] = [ 'scoped' => $handler ];
-		// Fandom change - end
+		// Fandom - end
 
 		return new ScopedCallback( function () use ( $hook, $id ) {
 			unset( $this->handlers[$hook][$id] );
-			// Fandom change - start
+			// Fandom - start
 			unset( $this->runtimeHandlers[$hook][$id] );
-			// Fandom change - end
+			// Fandom - end
 		} );
 	}
 
@@ -400,9 +400,9 @@ class HookContainer implements SalvageableService {
 	 */
 	public function register( string $hook, $handler ) {
 		$this->checkDeprecation( $hook, $handler );
-		// Fandom change - start
+		// Fandom - start
 		$this->runtimeHandlers[$hook][] = [ 'raw' => $handler ];
-		// Fandom change - end
+		// Fandom - end
 
 		if ( !isset( $this->handlers[$hook] ) ) {
 			// Just remember the handler for later.
@@ -445,8 +445,9 @@ class HookContainer implements SalvageableService {
 		$names = array_merge(
 			array_keys( array_filter( $this->handlers ) ),
 			array_keys( array_filter( $this->extraHandlers ) ),
-			// Fandom change - salvaged runtime handlers, including scoped ones
+			// Fandom - start: salvaged runtime handlers, including scoped ones
 			array_keys( array_filter( $this->salvagedRuntimeHandlers ) ),
+			// Fandom - end
 			array_keys( array_filter( $this->hookRegistry->getGlobalHooks() ) ),
 			array_keys( array_filter( $this->hookRegistry->getExtensionHooks() ) )
 		);
@@ -472,9 +473,11 @@ class HookContainer implements SalvageableService {
 			$rawHandlers = array_merge(
 				$configuredHooks[ $hook ] ?? [],
 				$registeredHooks[ $hook ] ?? [],
+				// Fandom - start: extraHandlers are added below, after the salvaged runtime handlers
+				// Fandom - end
 			);
 
-			// Fandom change - start - keep the order of salvaged register() and scopedRegister()
+			// Fandom - start: keep the order of salvaged register() and scopedRegister()
 			// calls, then add handlers registered in this container before the first run
 			$entries = [];
 			foreach ( $rawHandlers as $raw ) {
@@ -501,7 +504,7 @@ class HookContainer implements SalvageableService {
 
 				$handlers[] = $handler;
 			}
-			// Fandom change - end
+			// Fandom - end
 
 			$this->handlers[ $hook ] = $handlers;
 		}
@@ -528,8 +531,9 @@ class HookContainer implements SalvageableService {
 			$rawHandlers = array_merge(
 				$configuredHooks[ $hook ] ?? [],
 				$registeredHooks[ $hook ] ?? [],
-				// Fandom change - salvaged runtime handlers, raw or normalized, in order
+				// Fandom - start: salvaged runtime handlers, raw or normalized, in order
 				array_column( array_values( $this->getSalvagedRuntimeHandlers( $hook ) ), 1 ),
+				// Fandom - end
 				$this->extraHandlers[ $hook ] ?? [],
 			);
 		}

@@ -104,9 +104,10 @@ class ResourceLoader implements LoggerAwareInterface {
 	/** @var int */
 	private $maxageUnversioned;
 
-	/* Fandom change */
+	// Fandom - start
 	/** @var int */
 	private $maxageStaleIfError;
+	// Fandom - end
 
 	/** @var Module[] Map of (module name => Module) */
 	private $modules = [];
@@ -148,8 +149,10 @@ class ResourceLoader implements LoggerAwareInterface {
 	 *    controls how quickly changes (in the module registry, dependency tree, or module content)
 	 *    will propagate to clients.
 	 *    Default: 5 minutes.
+	 *  // Fandom - start
 	 *  - maxageStaleIfError: HTTP cache max-age in seconds when server goes down
 	 *    Default: none
+	 *  // Fandom - end
 	 */
 	public function __construct(
 		Config $config,
@@ -160,8 +163,9 @@ class ResourceLoader implements LoggerAwareInterface {
 		$this->maxageVersioned = $params['maxageVersioned'] ?? 30 * 24 * 60 * 60;
 		$this->maxageUnversioned = $params['maxageUnversioned'] ?? 5 * 60;
 
-		/* Fandom change */
+		// Fandom - start
 		$this->maxageStaleIfError = $params['maxageStaleIfError'] ?? -1;
+		// Fandom - end
 
 		$this->config = $config;
 		$this->logger = $logger ?? new NullLogger();
@@ -868,11 +872,11 @@ class ResourceLoader implements LoggerAwareInterface {
 				? ", stale-while-revalidate=" . min( 60, intval( $maxage / 2 ) )
 				: ''
 			);
-			/* Fandom change - start */
+			// Fandom - start
 			if ( $this->maxageStaleIfError >= 0 ) {
 				$staleDirective .= ", stale-if-error=" . $this->maxageStaleIfError;
 			}
-			/* Fandom change - end */
+			// Fandom - end
 			HttpHeader::send( "Cache-Control: public, max-age=$maxage, s-maxage=$maxage" . $staleDirective );
 			HttpHeader::send( 'Expires: ' . ConvertibleTimestamp::convert( TS::RFC2822, time() + $maxage ) );
 		}

@@ -1023,7 +1023,7 @@ QUnit.module( 'mediawiki.util', QUnit.newMwEnvironment( {
 		assert.false( util.isInfinity( null ) );
 	} );
 
-	// Fandom change - start
+	// Fandom - start
 	QUnit.test( 'addSubtitle [#mw-content-subtitle first]', ( assert ) => {
 		$( '#qunit-fixture' ).html(
 			'<div class="page-header__page-subtitle"></div><div id="mw-content-subtitle"></div>'
@@ -1043,5 +1043,5 @@ QUnit.module( 'mediawiki.util', QUnit.newMwEnvironment( {
 		$( '#qunit-fixture' ).empty();
 		assert.false( util.addSubtitle( 'nothing' ) );
 	} );
-	// Fandom change - end
+	// Fandom - end
 } );

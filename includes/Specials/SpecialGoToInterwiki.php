@@ -63,7 +63,7 @@ class SpecialGoToInterwiki extends UnlistedSpecialPage {
 		}
 
 		$url = $target->getFullURL( proto: PROTO_FALLBACK );
-		/* Fandom change - start (PLATFORM-11316) */
+		// Fandom - start: PLATFORM-11316
 		if ( $force || !self::isFandomUrl( $url ) ) {
 			$this->getOutput()->addWikiMsg(
 				'gotointerwiki-external',
@@ -74,11 +74,12 @@ class SpecialGoToInterwiki extends UnlistedSpecialPage {
 			// Just redirect.
 			$this->getOutput()->redirect( $url, '301' );
 		}
-		/* Fandom change - end (PLATFORM-11316) */
+		// Fandom - end
 	}
 
+	// Fandom - start: PLATFORM-11316
 	/**
-	 * Fandom change (PLATFORM-11316): whether the URL host is a Fandom domain or its subdomain.
+	 * Whether the URL host is a Fandom domain or its subdomain.
 	 * The match is on whole host labels, so "x.fandom.com.example.org" is not a Fandom host.
 	 *
 	 * @internal Public for tests only
@@ -94,6 +95,7 @@ class SpecialGoToInterwiki extends UnlistedSpecialPage {
 		}
 		return false;
 	}
+	// Fandom - end
 
 	/**
 	 * @return bool

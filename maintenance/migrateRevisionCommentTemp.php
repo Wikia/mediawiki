@@ -38,6 +38,8 @@ class MigrateRevisionCommentTemp extends LoggedUpdateMaintenance {
 
 	/** @inheritDoc */
 	protected function doDBUpdates() {
+		// Fandom - start: $batchSize is set below
+		// Fandom - end
 		$dbw = $this->getDB( DB_PRIMARY );
 		if ( !$dbw->fieldExists( 'revision', 'rev_comment_id', __METHOD__ ) ) {
 			$this->output( "Run update.php to create rev_comment_id.\n" );
@@ -49,6 +51,7 @@ class MigrateRevisionCommentTemp extends LoggedUpdateMaintenance {
 		}
 
 		$this->output( "Merging the revision_comment_temp table into the revision table...\n" );
+		// Fandom - start: update revision rows in rev_id ranges with one UPDATE per batch to speed up the migration
 		$updated = 0;
 		$highestRevId = (int)$dbw->newSelectQueryBuilder()
 			->select( 'rev_id' )
@@ -85,6 +88,7 @@ class MigrateRevisionCommentTemp extends LoggedUpdateMaintenance {
 			$lowId = $highId;
 			$highId = $lowId + $batchSize;
 		}
+		// Fandom - end
 		$this->output(
 			"Completed merge of revision_comment_temp into the revision table, "
 			. "$updated rows updated.\n"

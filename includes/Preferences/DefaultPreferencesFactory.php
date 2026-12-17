@@ -147,9 +147,9 @@ class DefaultPreferencesFactory implements PreferencesFactory {
 		MainConfigNames::ThumbLimits,
 		MainConfigNames::ThumbnailNamespaces,
 		MainConfigNames::WatchlistExpiry,
-		// Fandom change - start
+		// Fandom - start
 		MainConfigNames::ProtectedUserOptions,
-		// Fandom change - end
+		// Fandom - end
 	];
 
 	/**
@@ -226,12 +226,12 @@ class DefaultPreferencesFactory implements PreferencesFactory {
 	 * @inheritDoc
 	 */
 	public function getSaveBlacklist() {
-		// Fandom change - start
+		// Fandom - start
 		return array_merge( [
 			'realname',
 			'emailaddress',
 		], $this->options->get( MainConfigNames::ProtectedUserOptions ) );
-		// Fandom change - end
+		// Fandom - end
 	}
 
 	/**

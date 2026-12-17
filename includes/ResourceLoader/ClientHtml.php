@@ -503,7 +503,7 @@ RLPAGEMODULES = {$pageModulesJson};
 						if ( $only === Module::TYPE_STYLES ) {
 							$chunk = Html::linkedStyle( $url );
 						} elseif ( $context->getRaw() ) {
-							/** Fandom change - start **/
+							// Fandom - start
 							$config = $mainContext->getResourceLoader()->getConfig();
 							$useDefer = $config->has( 'ResourceLoaderUseDeferScripts' ) &&
 								$config->get( 'ResourceLoaderUseDeferScripts' );
@@ -515,7 +515,7 @@ RLPAGEMODULES = {$pageModulesJson};
 								$useDefer ? 'defer' : 'async' => true,
 								'src' => $url,
 							] );
-							/** Fandom change - end **/
+							// Fandom - end
 						} else {
 							$chunk = ResourceLoader::makeInlineScript(
 								'mw.loader.load(' . $mainContext->encodeJson( $url ) . ');'

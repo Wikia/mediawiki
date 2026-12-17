@@ -11,7 +11,9 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Search\SearchEngine;
 use Wikimedia\Services\DestructibleService;
+// Fandom - start
 use Wikimedia\ScopedCallback;
+// Fandom - end
 use Wikimedia\Services\SalvageableService;
 
 /**
@@ -153,6 +155,7 @@ class MediaWikiServicesTest extends MediaWikiIntegrationTestCase {
 		MediaWikiServices::forceGlobalInstance( $oldServices );
 	}
 
+	// Fandom - start: keep runtime hook handlers when HookContainer is rebuilt
 	public function testResetGlobalInstance_quickKeepsRuntimeHookHandlers() {
 		$newServices = $this->newMediaWikiServices();
 		$oldServices = MediaWikiServices::forceGlobalInstance( $newServices );
@@ -202,6 +205,7 @@ class MediaWikiServicesTest extends MediaWikiIntegrationTestCase {
 		ScopedCallback::consume( $scope );
 		MediaWikiServices::forceGlobalInstance( $oldServices );
 	}
+	// Fandom - end
 
 	public function testResetGlobalInstance_T263925() {
 		$newServices = $this->newMediaWikiServices();
