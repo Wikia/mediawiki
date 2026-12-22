@@ -1891,7 +1891,7 @@ class MainConfigSchema {
 	 */
 	public const SVGConverters = [
 		'default' => [
-			'ImageMagick' => '$path/convert -background "#ffffff00" -thumbnail $widthx$height\\! $input PNG:$output',
+			'ImageMagick' => '$path/convert -background "#ffffff00" $input -thumbnail $widthx$height\\! PNG:$output',
 			'sodipodi' => '$path/sodipodi -z -w $width -f $input -e $output',
 			'inkscape' => '$path/inkscape -z -w $width -f $input -e $output',
 			'batik' => 'java -Djava.awt.headless=true -jar $path/batik-rasterizer.jar -w $width -d $output $input',
@@ -8039,6 +8039,7 @@ class MainConfigSchema {
 				'editcontentmodel' => true,
 				'viewmywatchlist' => true,
 				'editmywatchlist' => true,
+				'userrights-limited' => true,
 			],
 			'autoconfirmed' => [
 				'autoconfirmed' => true,
@@ -8207,6 +8208,9 @@ class MainConfigSchema {
 	 *
 	 * This allows users in the '*' group (i.e. any user) to remove themselves from
 	 * any group that they happen to be in.
+	 *
+	 * The user also needs the 'userrights-limited' right for these settings to
+	 * have an effect.
 	 */
 	public const GroupsAddToSelf = [
 		'default' => [],
@@ -8477,6 +8481,10 @@ class MainConfigSchema {
 	 * ```
 	 * $wgRemoveGroups['sysop'] = [ 'sysop', 'bot' ];
 	 * ```
+	 *
+	 * The user making the change also needs the 'userrights-limited' right for
+	 * these settings to have an effect. Users with the 'userrights' right can
+	 * add and remove all groups.
 	 */
 	public const AddGroups = [
 		'default' => [],
