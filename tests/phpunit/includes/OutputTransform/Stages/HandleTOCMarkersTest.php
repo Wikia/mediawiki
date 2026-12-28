@@ -128,5 +128,32 @@ EOF;
 			'allowTOC' => true,
 			'injectTOC' => true
 		], $expectedWith, 'should insert TOC only once' ];
+
+		// Fandom - start: PLATFORM-12102
+		$normalized = static function ( string $html ): ParserOutput {
+			$po = new ParserOutput( $html );
+			TestUtils::initSections( $po );
+			$po->setExtensionData( HandleTOCMarkers::NORMALIZED_FLAG, true );
+			return $po;
+		};
+		$injectOptions = [ 'userLang' => $lang, 'skin' => $skin, 'allowTOC' => true, 'injectTOC' => true ];
+		yield [ $normalized( TestUtils::TEST_DOC ), null, $injectOptions, $normalized( $withToc ),
+			'normalized HTML: should insert TOC' ];
+		yield [ $normalized( TestUtils::TEST_DOC ), null, [ 'allowTOC' => false ], $normalized( $withoutToc ),
+			'normalized HTML: should not insert TOC' ];
+		yield [ $normalized( TestUtils::TEST_DOC . '<meta property="mw:PageProp/toc" />' ), null, $injectOptions,
+			$normalized( $withToc ), 'normalized HTML: should insert TOC only once' ];
+
+		// Unclosed <p> before a block element shows which path ran: Remex closes it, the string replace keeps it.
+		$unbalanced = "<p><aside>Box</aside>\n</p>\n<meta property=\"mw:PageProp/toc\" />";
+		yield [ $normalized( $unbalanced ), null, [ 'allowTOC' => false ],
+			$normalized( "<p><aside>Box</aside>\n</p>\n" ), 'normalized HTML: should replace the marker as a string' ];
+		$notNormalized = new ParserOutput( $unbalanced );
+		TestUtils::initSections( $notNormalized );
+		$expectedRemex = new ParserOutput( "<p class=\"mw-empty-elt\"></p><aside>Box</aside>\n<p class=\"mw-empty-elt\"></p>\n" );
+		TestUtils::initSections( $expectedRemex );
+		yield [ $notNormalized, null, [ 'allowTOC' => false ], $expectedRemex,
+			'HTML without the flag: should still take the Remex pass' ];
+		// Fandom - end
 	}
 }
