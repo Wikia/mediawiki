@@ -23,6 +23,14 @@ use Wikimedia\Parsoid\Core\TOCData;
  */
 class HandleTOCMarkers extends ContentTextTransformStage {
 
+	// Fandom - start: PLATFORM-12102
+	/**
+	 * ParserOutput extension data key. FandomIncludes sets it when the parse already ran the HTML through the same
+	 * Remex serialization as Parser::replaceTableOfContentsMarker(), so the marker can be replaced as a string.
+	 */
+	public const NORMALIZED_FLAG = 'fandom-remex-normalized';
+	// Fandom - end
+
 	private TidyDriverBase $tidy;
 
 	public function __construct(
@@ -41,7 +49,9 @@ class HandleTOCMarkers extends ContentTextTransformStage {
 			return $this->injectTOC( $text, $po, $options );
 		}
 		if ( !( $options['allowTOC'] ?? true ) ) {
-			return Parser::replaceTableOfContentsMarker( $text, '' );
+			// Fandom - start: PLATFORM-12102
+			return self::replaceTableOfContentsMarker( $text, '', $po );
+			// Fandom - end
 		}
 		return $text;
 	}
@@ -58,8 +68,28 @@ class HandleTOCMarkers extends ContentTextTransformStage {
 			$toc = $this->tidy->tidy( $toc, [ Sanitizer::class, 'armorFrenchSpaces' ] );
 		}
 
+		// Fandom - start: PLATFORM-12102
+		return self::replaceTableOfContentsMarker( $text, $toc, $po );
+	}
+
+	/**
+	 * Parser::replaceTableOfContentsMarker() re-serializes the whole page with Remex, which costs 7-10 ms per view on
+	 * average and over 100 ms on big pages. When the parse already normalized the HTML, that pass would change nothing
+	 * but the marker, so skip it. Older parser cache entries still take the Remex pass.
+	 */
+	private static function replaceTableOfContentsMarker( string $text, string $toc, ParserOutput $po ): string {
+		if ( $po->getExtensionData( self::NORMALIZED_FLAG ) ) {
+			$markers = substr_count( $text, 'mw:PageProp/toc' );
+			if ( $markers === 0 ) {
+				return $text;
+			}
+			if ( $markers === 1 && str_contains( $text, Parser::TOC_PLACEHOLDER ) ) {
+				return str_replace( Parser::TOC_PLACEHOLDER, $toc, $text );
+			}
+		}
 		return Parser::replaceTableOfContentsMarker( $text, $toc );
 	}
+	// Fandom - end
 
 	/**
 	 * Extracts the userLanguage from the $options array, with a fallback on skin language and request
